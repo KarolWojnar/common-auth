@@ -1,0 +1,59 @@
+package org.cts.commonauth.exceptions;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import java.io.IOException;
+
+@Component
+@ControllerAdvice
+public class AuthExceptionHandler {
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @ExceptionHandler(InvalidCookiesException.class)
+    public ResponseEntity<?> handleInvalidCookiesException(InvalidCookiesException e) {
+        return ResponseEntity
+                .badRequest()
+                .body(e.getMessage());
+    }
+
+    public void handleInvalidCookiesExceptionInFilter(HttpServletResponse response, InvalidCookiesException e) throws IOException {
+        response.setStatus(HttpStatus.BAD_REQUEST.value());
+        response.setContentType("application/json");
+        GeneralError error = new GeneralError("InvalidCookiesError", e.getMessage());
+        response.getWriter().write(objectMapper.writeValueAsString(error));
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<?> handleInvalidRequestException(InvalidRequestException e) {
+        return ResponseEntity
+                .badRequest()
+                .body(e.getMessage());
+    }
+
+    public void handleInvalidRequestExceptionInFilter(HttpServletResponse response, InvalidRequestException e) throws IOException {
+        response.setStatus(HttpStatus.BAD_REQUEST.value());
+        response.setContentType("application/json");
+        GeneralError error = new GeneralError("InvalidRequestError", e.getMessage());
+        response.getWriter().write(objectMapper.writeValueAsString(error));
+    }
+
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<?> handleInvalidTokenException(InvalidTokenException e) {
+        return ResponseEntity
+                .badRequest()
+                .body(e.getMessage());
+    }
+
+    public void handleInvalidTokenExceptionInFilter(HttpServletResponse response, InvalidTokenException e) throws IOException {
+        response.setStatus(HttpStatus.BAD_REQUEST.value());
+        response.setContentType("application/json");
+        GeneralError error = new GeneralError("InvalidTokenError", e.getMessage());
+        response.getWriter().write(objectMapper.writeValueAsString(error));
+    }
+}

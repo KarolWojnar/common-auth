@@ -3,6 +3,7 @@ package org.cts.commonauth;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
@@ -13,6 +14,7 @@ import java.util.UUID;
 
 @Getter
 @Setter
+@Builder
 @AllArgsConstructor
 public class AllUserDetails implements UserDetails {
     @NotNull
@@ -22,7 +24,7 @@ public class AllUserDetails implements UserDetails {
     @NotBlank
     private String password;
     @NotNull
-    private Collection<GrantedAuthority> authorities;
+    private Collection<? extends GrantedAuthority> authorities;
 
     @Override
     public boolean isAccountNonExpired() {
