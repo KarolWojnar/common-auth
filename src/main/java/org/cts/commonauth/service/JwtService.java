@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.cts.commonauth.AllUserDetails;
 import org.cts.commonauth.exceptions.InvalidRequestException;
+import org.cts.commonauth.exceptions.InvalidTokenException;
 import org.cts.commonauth.model.enumType.TokenType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
@@ -50,17 +51,17 @@ public class JwtService {
 
             if (userId == null || userId.isEmpty()) {
                 log.warn("User ID is null or empty in token");
-                throw new JwtException("userId is null or empty");
+                throw new InvalidTokenException("userId is null or empty");
             }
 
             log.debug("User ID extracted: {}", userId);
             return userId;
         } catch (JwtException e) {
             log.warn("JWT exception while extracting user ID: {}", e.getMessage());
-            throw e;
+            throw new InvalidTokenException("Exception while extracting user ID: " + e.getMessage());
         } catch (Exception e) {
             log.error("Unexpected exception while extracting user ID: {}", e.getMessage());
-            throw new JwtException("exception while parsing token: " + e.getMessage(), e);
+            throw new RuntimeException("Unexpected exception while extracting user ID: " + e.getMessage());
         }
     }
 
@@ -102,7 +103,7 @@ public class JwtService {
 
             if (userId == null || userId.isEmpty()) {
                 log.warn("User ID is null or empty in token");
-                throw new JwtException("userId is null or empty");
+                throw new InvalidTokenException("userId is null or empty");
             }
 
             String username = jwt.getClaimAsString("username");
@@ -119,10 +120,10 @@ public class JwtService {
                     .build();
         } catch (JwtException e) {
             log.warn("JWT exception while parsing token: {}", e.getMessage());
-            throw e;
+            throw new InvalidTokenException("Exception while parsing token: " + e.getMessage());
         } catch (Exception e) {
             log.error("Unexpected exception while parsing token: {}", e.getMessage(), e);
-            throw new JwtException("exception while parsing token: " + e.getMessage(), e);
+            throw new InvalidTokenException("Unexpected exception while parsing token: " + e.getMessage());
         }
     }
 

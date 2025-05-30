@@ -25,7 +25,7 @@ public class AuthExceptionHandler {
     public void handleInvalidCookiesExceptionInFilter(HttpServletResponse response, InvalidCookiesException e) throws IOException {
         response.setStatus(HttpStatus.BAD_REQUEST.value());
         response.setContentType("application/json");
-        GeneralError error = new GeneralError("InvalidCookiesError", e.getMessage());
+        GeneralError error = new GeneralError("Invalid Cookies Error", e.getMessage());
         response.getWriter().write(objectMapper.writeValueAsString(error));
     }
 
@@ -39,7 +39,7 @@ public class AuthExceptionHandler {
     public void handleInvalidRequestExceptionInFilter(HttpServletResponse response, InvalidRequestException e) throws IOException {
         response.setStatus(HttpStatus.BAD_REQUEST.value());
         response.setContentType("application/json");
-        GeneralError error = new GeneralError("InvalidRequestError", e.getMessage());
+        GeneralError error = new GeneralError("Invalid Request Error", e.getMessage());
         response.getWriter().write(objectMapper.writeValueAsString(error));
     }
 
@@ -53,7 +53,7 @@ public class AuthExceptionHandler {
     public void handleInvalidTokenExceptionInFilter(HttpServletResponse response, InvalidTokenException e) throws IOException {
         response.setStatus(HttpStatus.BAD_REQUEST.value());
         response.setContentType("application/json");
-        GeneralError error = new GeneralError("InvalidTokenError", e.getMessage());
+        GeneralError error = new GeneralError("Invalid Token Error", e.getMessage());
         response.getWriter().write(objectMapper.writeValueAsString(error));
     }
 }
