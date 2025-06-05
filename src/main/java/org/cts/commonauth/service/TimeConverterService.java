@@ -10,6 +10,7 @@ import java.time.ZoneOffset;
  * This utility class is especially useful when working with gRPC services that use com.google.protobuf.Timestamp.
  */
 @Component
+@Deprecated
 public class TimeConverterService {
 
     /**
