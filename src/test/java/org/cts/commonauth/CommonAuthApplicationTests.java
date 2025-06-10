@@ -3,10 +3,10 @@ package org.cts.commonauth;
 import org.cts.commonauth.config.security.AutoConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
-@ContextConfiguration(classes = {AutoConfiguration.class})
+@SpringBootTest(classes = AutoConfiguration.class)
+@ActiveProfiles("test")
 class CommonAuthApplicationTests {
 
     @Test
