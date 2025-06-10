@@ -10,7 +10,7 @@
     </parent>
     <groupId>org.cts</groupId>
     <artifactId>common-auth</artifactId>
-    <version>3.11.4</version>
+    <version>3.11.5-SNAPSHOT</version>
     <name>common-auth</name>
     <description>common-auth</description>
     <url/>
