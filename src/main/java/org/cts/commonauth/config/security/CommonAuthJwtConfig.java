@@ -27,8 +27,8 @@ public class CommonAuthJwtConfig {
     @Value("${jwt.issuer:https://example.com}")
     private String issuer;
 
-    public CommonAuthJwtConfig(@Value("${jwt.public-key-path}") Resource publicKeyPath) {
-        this.publicKey = getPublicKeyFromResource(publicKeyPath);
+    public CommonAuthJwtConfig(@Value("${jwt.public-key}") String publicKey) {
+        this.publicKey = getPublicKeyFromString(publicKey);
     }
 
     @Bean
@@ -49,6 +49,7 @@ public class CommonAuthJwtConfig {
         return jwtDecoder;
     }
 
+    @Deprecated(since = "Use getPublicKeyFromString instead")
     public static RSAPublicKey getPublicKeyFromResource(Resource resource) {
         try {
             KeyFactory kf = KeyFactory.getInstance(KEY_ALGORITHM_RSA);
@@ -63,6 +64,7 @@ public class CommonAuthJwtConfig {
         }
     }
 
+    @Deprecated(since = "Use getPrivateKeyFromString instead")
     public static RSAPrivateKey getPrivateKeyFromResource(Resource resource) {
         try {
             KeyFactory kf = KeyFactory.getInstance(KEY_ALGORITHM_RSA);
@@ -77,6 +79,39 @@ public class CommonAuthJwtConfig {
         }
     }
 
+    public static RSAPrivateKey getPrivateKeyFromString(String privateKey) {
+        try {
+            KeyFactory kf = KeyFactory.getInstance(KEY_ALGORITHM_RSA);
+            byte[] privateBytes = Base64.getDecoder().decode(getFormattedKeyFromString(privateKey));
+            PKCS8EncodedKeySpec privateSpec = new PKCS8EncodedKeySpec(privateBytes);
+
+            return (RSAPrivateKey) kf.generatePrivate(privateSpec);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static RSAPublicKey getPublicKeyFromString(String publicKey) {
+        try {
+            KeyFactory kf = KeyFactory.getInstance(KEY_ALGORITHM_RSA);
+            byte[] publicBytes = Base64.getDecoder().decode(getFormattedKeyFromString(publicKey));
+            X509EncodedKeySpec publicSpec = new X509EncodedKeySpec(publicBytes);
+
+            return (RSAPublicKey) kf.generatePublic(publicSpec);
+        } catch (Exception e) {
+            throw new RuntimeException("Error reading public key: " + e.getMessage());
+        }
+    }
+
+    private static String getFormattedKeyFromString(String key) throws Exception {
+            return key
+                    .replace("-----BEGIN PRIVATE KEY-----", "")
+                    .replace("-----END PRIVATE KEY-----", "")
+                    .replace("-----BEGIN PUBLIC KEY-----", "")
+                    .replace("-----END PUBLIC KEY-----", "")
+                    .replaceAll("\\s", "");
+
+    }
     private static String getFormattedKeyFromResource(Resource resource) throws Exception {
         try (InputStream is = resource.getInputStream()) {
             return new String(is.readAllBytes())

@@ -9,16 +9,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.cts.commonauth.AllUserDetails;
 import org.cts.commonauth.exceptions.InvalidCookiesException;
-import org.cts.commonauth.exceptions.InvalidRequestException;
 import org.cts.commonauth.exceptions.InvalidTokenException;
 import org.cts.commonauth.model.enumType.TokenType;
 import org.cts.commonauth.service.JwtService;
+import org.cts.commonauth.service.SecurityService;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
@@ -29,13 +29,21 @@ import java.util.Collection;
  */
 @Slf4j
 @RequiredArgsConstructor
+@Component
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final SecurityService securityService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         log.debug("Processing request: {} {}", request.getMethod(), request.getRequestURI());
+
+        if (!securityService.requestNeedValidation(request)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         Cookie[] cookies = request.getCookies();
         if (cookies == null || cookies.length == 0) {
             log.warn("No cookies found in request");
